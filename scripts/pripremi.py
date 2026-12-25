@@ -76,7 +76,7 @@ print(f"Slicnost: {len(slicnost.norma)} izvodjaca na koje pokazuje bar jedna str
 # k-d stablo
 radio = pipeline.napravi_kdrvo()
 print(f"k-d stablo: {len(radio['tacke'])} pesama, {len(kdrvo.OSOBINE)} osobina, "
-      f"dubina {kdrvo.dubina_stabla(radio['stablo'])}")
+      f"dubina {kdrvo.dubina_stabla(radio['stablo'])}, tipicno rastojanje {radio['tipicno']:.2f}")
 
 # Semanticki model
 pipeline.napravi_semantiku()

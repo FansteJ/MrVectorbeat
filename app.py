@@ -22,7 +22,8 @@ import pandas as pd
 import streamlit as st
 from st_keyup import st_keyup
 
-from mrvectorbeat import evaluacija, isecak, jezicki, pipeline, plejlista, prikaz, rangiranje, tekst, trie
+from mrvectorbeat import (evaluacija, isecak, jezicki, kdrvo, pipeline, plejlista, prikaz, rangiranje,
+                          tekst, trie)
 
 # OVDE IDU importi vasih modula, npr.:
 #   from mrvectorbeat import upit, indeks, tfidf, bm25, ...
@@ -159,7 +160,11 @@ def zagrej_ollama():
 
 @st.cache_data
 def ucitaj_labele_pesama():
-    pass
+    """Vraca recnik "pesma — izvodjac" -> redni broj pesme u katalogu, po abecedi.
+    Kad se isti natpis ponavlja, ostaje najpopularnija pesma."""
+    katalog = ucitaj_katalog().sort_values("track_popularity", kind="stable")
+    labele = dict(zip(katalog["track_name"] + " — " + katalog["track_artist"], katalog.index))
+    return dict(sorted(labele.items(), key=lambda par: par[0].lower()))
 
 
 @st.cache_data
@@ -836,8 +841,19 @@ elif strana == "Radio":
     st.caption("Pretraga po audio-osobinama (tempo, energija, glasnoca...), "
                "ne po tekstu ni zanru. k-d stablo + k-NN nad 9 osobina.")
 
-    # Koristi: ucitaj_kdrvo(), ucitaj_labele_pesama(), ucitaj_katalog_po_id(),
-    #          porodice, prikaz.kartica_radio()
+    model = ucitaj_kdrvo()
+    labele = ucitaj_labele_pesama()
+    k1, k2 = st.columns([3, 1])
+    izbor = k1.selectbox("Pesma", list(labele), index=None,
+                         placeholder="Kucajte naziv pesme ili izvodjaca")
+    k = k2.slider("Broj slicnih pesama", min_value=5, max_value=30, value=10)
+
+    if izbor:
+        slicne, _ = kdrvo.pretraga_stablom(model["stablo"], model["tacke"], model["porodice"],
+                                           labele[izbor], k)
+        for mesto, (rastojanje, i) in enumerate(slicne, start=1):
+            prikaz.kartica_radio(mesto, df.iloc[i], rastojanje,
+                                 kdrvo.procenat_slicnosti(rastojanje, model["tipicno"]))
 
 
 # --- Po smislu ---------------------------------------------------------

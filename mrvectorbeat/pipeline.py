@@ -357,7 +357,7 @@ def ucitaj_slicnost():
 
 def napravi_kdrvo():
     """Gradi k-d stablo nad audio-osobinama kataloga i snima ga u
-    artifacts/, zajedno sa normalizovanim osobinama."""
+    artifacts/, zajedno sa normalizovanim osobinama i tipicnim rastojanjem."""
     df = ucitaj_katalog()
     osobine = kdrvo.normalizuj(df)
     model = {
@@ -366,6 +366,7 @@ def napravi_kdrvo():
         "tacke": [tuple(red) for red in osobine.tolist()],
         "porodice": df["porodica"].tolist(),
         "track_ids": df["track_id"].tolist(),
+        "tipicno": kdrvo.tipicno_rastojanje(osobine),
     }
     _snimi(model, "kdrvo.pkl")
     return model

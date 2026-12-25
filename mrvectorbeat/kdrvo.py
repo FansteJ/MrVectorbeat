@@ -15,6 +15,18 @@ def normalizuj(df):
     return (x - x.mean(axis=0)) / x.std(axis=0)
 
 
+def tipicno_rastojanje(tacke, broj_parova=200_000):
+    """Medijana rastojanja izmedju dve nasumicno izabrane pesme."""
+    rng = np.random.default_rng(42)     # isti parovi pri svakoj gradnji
+    a, b = rng.integers(0, len(tacke), size=(2, broj_parova))
+    return float(np.median(np.linalg.norm(tacke[a] - tacke[b], axis=1)))
+
+
+def procenat_slicnosti(rastojanje, tipicno):
+    """100 je isti zvuk, 0 znaci da pesma nije slicnija od nasumicno izabrane."""
+    return max(0.0, 100 * (1 - rastojanje / tipicno))
+
+
 class KNajblizih:
     """Lista od najvise k najblizih pesama do sada, po jedna iz svake porodice.
     Elementi su (rastojanje, redni broj pesme), od najblize; kad su rastojanja
