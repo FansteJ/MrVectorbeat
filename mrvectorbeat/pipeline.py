@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from mrvectorbeat import crawler, evaluacija, graf, katalog, pagerank, rangiranje, tekst
+from mrvectorbeat import crawler, evaluacija, graf, katalog, kdrvo, pagerank, rangiranje, tekst
 from mrvectorbeat.bm25 import BM25Model
 from mrvectorbeat.indeks import PozicioniIndeks
 from mrvectorbeat.jezicki import MU as IZABRANO_MU
@@ -357,13 +357,23 @@ def ucitaj_slicnost():
 
 def napravi_kdrvo():
     """Gradi k-d stablo nad audio-osobinama kataloga i snima ga u
-    artifacts/."""
-    pass
+    artifacts/, zajedno sa normalizovanim osobinama."""
+    df = ucitaj_katalog()
+    osobine = kdrvo.normalizuj(df)
+    model = {
+        "stablo": kdrvo.napravi_stablo(osobine),
+        # torke, jer cist Python sa njima radi brze nego sa redovima numpy niza
+        "tacke": [tuple(red) for red in osobine.tolist()],
+        "porodice": df["porodica"].tolist(),
+        "track_ids": df["track_id"].tolist(),
+    }
+    _snimi(model, "kdrvo.pkl")
+    return model
 
 
 def ucitaj_kdrvo():
     """Cita gotovo k-d stablo iz artifacts/."""
-    pass
+    return _ucitaj("kdrvo.pkl")
 
 
 def napravi_semantiku():

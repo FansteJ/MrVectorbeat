@@ -1,6 +1,8 @@
 import bisect
 import math
 
+import numpy as np
+
 # audio-osobine po kojima se porede pesme; redosled je i redosled osa u stablu
 OSOBINE = ["danceability", "energy", "loudness", "speechiness", "acousticness",
            "instrumentalness", "liveness", "valence", "tempo"]
@@ -51,3 +53,28 @@ def linearna_pretraga(tacke, porodice, izabrana, k):
     for i, tacka in enumerate(tacke):
         najblize.dodaj(math.dist(upit, tacka), i)
     return najblize.lista, len(tacke)
+
+
+def napravi_stablo(tacke, indeksi=None, dubina=0):
+    """Gradi k-d stablo rekurzivno, kao na vezbama. tacke: niz pesme x osobine,
+    indeksi: redni brojevi pesama koje idu u ovo podstablo (na pocetku sve)."""
+    if indeksi is None:
+        indeksi = np.arange(len(tacke))
+    if len(indeksi) == 0:
+        return None
+
+    osa = dubina % tacke.shape[1]       # ose se smenjuju po nivoima
+    poredjani = indeksi[np.argsort(tacke[indeksi, osa], kind="stable")]
+    sredina = len(poredjani) // 2       # medijana
+    return {
+        "indeks": int(poredjani[sredina]),
+        "osa": osa,
+        "levo": napravi_stablo(tacke, poredjani[:sredina], dubina + 1),
+        "desno": napravi_stablo(tacke, poredjani[sredina + 1:], dubina + 1),
+    }
+
+
+def dubina_stabla(cvor):
+    if cvor is None:
+        return 0
+    return 1 + max(dubina_stabla(cvor["levo"]), dubina_stabla(cvor["desno"]))

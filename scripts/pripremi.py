@@ -16,7 +16,7 @@
 # ono sto su napravili raniji (indeks se gradi iz tokena, TF-IDF i BM25
 # iz indeksa...).
 
-from mrvectorbeat import pipeline
+from mrvectorbeat import kdrvo, pipeline
 
 # Katalog
 kat = pipeline.napravi_katalog()
@@ -74,7 +74,9 @@ slicnost = pipeline.napravi_slicnost()
 print(f"Slicnost: {len(slicnost.norma)} izvodjaca na koje pokazuje bar jedna stranica")
 
 # k-d stablo
-pipeline.napravi_kdrvo()
+radio = pipeline.napravi_kdrvo()
+print(f"k-d stablo: {len(radio['tacke'])} pesama, {len(kdrvo.OSOBINE)} osobina, "
+      f"dubina {kdrvo.dubina_stabla(radio['stablo'])}")
 
 # Semanticki model
 pipeline.napravi_semantiku()
