@@ -44,6 +44,10 @@ class KNajblizih:
         if len(self.lista) > self.k:
             self.lista.pop()
 
+    def granica(self):
+        """Rastojanje k-te pesme; dok lista nije puna, nema granice."""
+        return self.lista[-1][0] if len(self.lista) == self.k else math.inf
+
 
 def linearna_pretraga(tacke, porodice, izabrana, k):
     """Poredi izabranu pesmu (redni broj) sa svim pesmama.
@@ -78,3 +82,33 @@ def dubina_stabla(cvor):
     if cvor is None:
         return 0
     return 1 + max(dubina_stabla(cvor["levo"]), dubina_stabla(cvor["desno"]))
+
+
+def pretraga_stablom(stablo, tacke, porodice, izabrana, k):
+    """Isti rezultat kao linearna_pretraga, ali preskace grane u kojima ne moze
+    biti blize pesme. Vraca (lista k najblizih, broj posecenih cvorova)."""
+    najblize = KNajblizih(k, porodice, porodice[izabrana])
+    upit = tacke[izabrana]
+    poseceno = 0
+
+    def obidji(cvor):
+        nonlocal poseceno
+        if cvor is None:
+            return
+        poseceno += 1
+        i, osa = cvor["indeks"], cvor["osa"]
+        najblize.dodaj(math.dist(upit, tacke[i]), i)
+
+        # rastojanje do ravni podele, ne do pesme u cvoru
+        razlika = upit[osa] - tacke[i][osa]
+        if razlika < 0:
+            blize, dalje = cvor["levo"], cvor["desno"]
+        else:
+            blize, dalje = cvor["desno"], cvor["levo"]
+        obidji(blize)
+        # <= zbog pesama na istom rastojanju kao k-ta
+        if abs(razlika) <= najblize.granica():
+            obidji(dalje)
+
+    obidji(stablo)
+    return najblize.lista, poseceno
