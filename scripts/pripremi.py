@@ -77,6 +77,11 @@ print(f"Slicnost: {len(slicnost.norma)} izvodjaca na koje pokazuje bar jedna str
 radio = pipeline.napravi_kdrvo()
 print(f"k-d stablo: {len(radio['tacke'])} pesama, {len(kdrvo.OSOBINE)} osobina, "
       f"dubina {kdrvo.dubina_stabla(radio['stablo'])}, tipicno rastojanje {radio['tipicno']:.2f}")
+efikasnost = pipeline.napravi_efikasnost()
+for r in efikasnost["tabela"].itertuples():
+    print(f"  k={r.k}: stablo {r.ms_stablo:.1f} ms, linearno {r.ms_linearno:.1f} ms, "
+          f"ubrzanje {r.ubrzanje:.2f}x, poseceno {r.poseceno_procenat:.0f}% pesama, "
+          f"isti rezultati: {'da' if r.isto else 'NE'}")
 
 # Semanticki model
 pipeline.napravi_semantiku()

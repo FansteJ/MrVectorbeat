@@ -128,6 +128,11 @@ def ucitaj_kdrvo():
     return pipeline.ucitaj_kdrvo()
 
 
+@st.cache_data
+def ucitaj_efikasnost():
+    return pipeline.ucitaj_efikasnost()
+
+
 @st.cache_resource
 def ucitaj_semantiku():
     return pipeline.ucitaj_semantiku()
@@ -854,6 +859,30 @@ elif strana == "Radio":
         for mesto, (rastojanje, i) in enumerate(slicne, start=1):
             prikaz.kartica_radio(mesto, df.iloc[i], rastojanje,
                                  kdrvo.procenat_slicnosti(rastojanje, model["tipicno"]))
+
+    st.divider()
+    st.subheader("Efikasnost pretrage")
+    if izbor:
+        m = kdrvo.uporedi(model, labele[izbor], k)
+        st.caption(f"{izbor}, k = {k}")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("k-d stablo", f"{m['ms_stablo']:.1f} ms")
+        k2.metric("Linearna pretraga", f"{m['ms_linearno']:.1f} ms")
+        k3.metric("Poseceno pesama", f"{m['poseceno']} / {m['ukupno']}")
+        k4.metric("Isti rezultati", "Da" if m["isto"] else "Ne")
+
+    efikasnost = ucitaj_efikasnost()
+    st.caption(f"Prosek preko {efikasnost['broj_pesama']} nasumicno izabranih pesama, "
+               f"izracunato u scripts.pripremi.")
+    tabela = efikasnost["tabela"]
+    st.dataframe(pd.DataFrame({
+        "k": tabela["k"],
+        "Stablo (ms)": tabela["ms_stablo"].round(2),
+        "Linearno (ms)": tabela["ms_linearno"].round(2),
+        "Ubrzanje": tabela["ubrzanje"].map("{:.2f}x".format),
+        "Poseceno pesama": [f"{r.poseceno:.0f} ({r.poseceno_procenat:.0f}%)" for r in tabela.itertuples()],
+        "Isti rezultati": tabela["isto"].map({True: "Da", False: "Ne"}),
+    }), hide_index=True)
 
 
 # --- Po smislu ---------------------------------------------------------

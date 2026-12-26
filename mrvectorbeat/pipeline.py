@@ -21,6 +21,7 @@ import pickle
 from contextlib import contextmanager
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from mrvectorbeat import crawler, evaluacija, graf, katalog, kdrvo, pagerank, rangiranje, tekst
@@ -375,6 +376,35 @@ def napravi_kdrvo():
 def ucitaj_kdrvo():
     """Cita gotovo k-d stablo iz artifacts/."""
     return _ucitaj("kdrvo.pkl")
+
+
+def napravi_efikasnost(broj_pesama=100):
+    """Poredi pretragu stablom i linearnu za vise vrednosti k, u proseku preko
+    nasumicno izabranih pesama, i snima tabelu u artifacts/."""
+    model = ucitaj_kdrvo()
+    rng = np.random.default_rng(42)
+    pesme = rng.choice(len(model["tacke"]), size=broj_pesama, replace=False).tolist()
+    redovi = []
+    for k in [5, 10, 20, 30]:
+        merenja = pd.DataFrame([kdrvo.uporedi(model, i, k) for i in pesme])
+        prosek = merenja.mean()
+        redovi.append({
+            "k": k,
+            "ms_stablo": prosek["ms_stablo"],
+            "ms_linearno": prosek["ms_linearno"],
+            "ubrzanje": prosek["ms_linearno"] / prosek["ms_stablo"],
+            "poseceno": prosek["poseceno"],
+            "poseceno_procenat": 100 * prosek["poseceno"] / prosek["ukupno"],
+            "isto": bool(merenja["isto"].all()),
+        })
+    rezultat = {"broj_pesama": broj_pesama, "tabela": pd.DataFrame(redovi)}
+    _snimi(rezultat, "efikasnost.pkl")
+    return rezultat
+
+
+def ucitaj_efikasnost():
+    """Cita gotovo poredjenje dve pretrage iz artifacts/."""
+    return _ucitaj("efikasnost.pkl")
 
 
 def napravi_semantiku():

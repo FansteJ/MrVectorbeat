@@ -1,5 +1,6 @@
 import bisect
 import math
+import time
 
 import numpy as np
 
@@ -124,3 +125,26 @@ def pretraga_stablom(stablo, tacke, porodice, izabrana, k):
 
     obidji(stablo)
     return najblize.lista, poseceno
+
+
+def _izmeri(pretraga, ponavljanja=3):
+    """Vraca (rezultat, najkrace vreme u ms); najkrace je najmanje poremeceno
+    drugim programima na racunaru."""
+    vremena = []
+    for _ in range(ponavljanja):
+        pocetak = time.perf_counter()
+        rezultat = pretraga()
+        vremena.append(1000 * (time.perf_counter() - pocetak))
+    return rezultat, min(vremena)
+
+
+def uporedi(model, izabrana, k):
+    """Ista pretraga na oba nacina: vremena, broj izracunatih rastojanja i da li
+    su rezultati isti."""
+    tacke, porodice = model["tacke"], model["porodice"]
+    (iz_stabla, poseceno), ms_stablo = _izmeri(
+        lambda: pretraga_stablom(model["stablo"], tacke, porodice, izabrana, k))
+    (linearno, ukupno), ms_linearno = _izmeri(
+        lambda: linearna_pretraga(tacke, porodice, izabrana, k))
+    return {"ms_stablo": ms_stablo, "ms_linearno": ms_linearno, "poseceno": poseceno,
+            "ukupno": ukupno, "isto": iz_stabla == linearno}
